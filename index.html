@@ -1,0 +1,477 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Сеть AI-Клубов</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#f6f1e7; --card:#fffdf8;
+  --ink:#23292b; --ink-soft:#55605f; --ink-faint:#8a938f;
+  --line:#e2d9c8;
+  --green:#4a6b3c; --green-deep:#37562b;
+  --brass:#a8761f; --brass-deep:#8a5f15;
+  --mono:ui-monospace,'SF Mono',Menlo,Consolas,monospace;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{
+  background:var(--paper);color:var(--ink);
+  font-family:'Hanken Grotesk',sans-serif;line-height:1.55;
+  -webkit-font-smoothing:antialiased;
+}
+.wrap{max-width:920px;margin:0 auto;padding:0 28px}
+
+header{padding:40px 0 22px}
+h1{font-size:clamp(28px,3.6vw,36px);font-weight:700;line-height:1.1;letter-spacing:-.015em;margin-bottom:10px}
+.lead{font-size:18px;line-height:1.5;color:var(--ink-soft)}
+.lead strong{color:var(--ink);font-weight:700}
+
+section{padding:26px 0;border-top:1px solid var(--line)}
+section h2{font-size:20px;font-weight:600;margin-bottom:14px;letter-spacing:-.01em}
+section p{font-size:16px;color:var(--ink-soft);line-height:1.6;margin-bottom:10px}
+section p:last-child{margin-bottom:0}
+section p strong{color:var(--ink);font-weight:700}
+
+/* мультипликаторы — горизонтальные строки */
+.mults{display:flex;flex-direction:column;gap:12px;margin-top:8px}
+.mult{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 18px;display:flex;align-items:center;gap:20px;position:relative}
+.mult-num{position:absolute;top:10px;right:14px;font-family:var(--mono);font-size:10.5px;letter-spacing:.12em;color:var(--ink-faint);font-weight:700}
+.mult-illu{width:200px;flex-shrink:0;display:flex;align-items:center;justify-content:center}
+.mult-illu svg{width:100%;height:auto;display:block;max-height:170px}
+.mult-body{flex:1;min-width:0}
+.mult-head{display:flex;align-items:baseline;gap:12px;margin-bottom:8px;padding-bottom:7px;border-bottom:1px solid var(--line)}
+.mult-x{font-family:var(--mono);font-size:20px;font-weight:800;color:var(--green-deep);line-height:1;letter-spacing:-.02em}
+.mult-title{font-size:17px;font-weight:700;color:var(--ink);line-height:1.2}
+.mult p{font-size:16px;color:var(--ink-soft);line-height:1.6;margin-bottom:0}
+.mult-example{margin-top:10px;padding:9px 14px;background:var(--paper);border-left:2px solid var(--green);border-radius:0 6px 6px 0;font-size:15px;color:var(--ink-soft);line-height:1.55}
+.mult-example strong{color:var(--green-deep);font-weight:700;text-transform:uppercase;letter-spacing:.08em;font-size:10.5px;margin-right:8px}
+@media(max-width:680px){
+  .mult{flex-direction:column;align-items:stretch;gap:12px;padding:14px}
+  .mult-illu{width:100%}
+  .mult-illu svg{max-height:none}
+  .mult-num{position:static;font-size:10px}
+  .mult-x{font-size:18px}
+  .mult-title{font-size:16px}
+}
+
+/* сценарий — 3 шага */
+.scenario{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:4px;counter-reset:step}
+.step{background:var(--card);border:1px solid var(--line);border-left:2px solid var(--green);border-radius:10px;padding:14px 16px;position:relative;counter-increment:step}
+.step::before{content:counter(step,decimal-leading-zero);font-family:var(--mono);font-size:11px;letter-spacing:.1em;color:var(--green);font-weight:700;display:block;margin-bottom:4px}
+.step h4{font-size:15px;font-weight:700;color:var(--ink);margin-bottom:5px;line-height:1.3}
+.step p{font-size:14.5px;color:var(--ink-soft);line-height:1.5;margin-bottom:0}
+@media(max-width:760px){.scenario{grid-template-columns:1fr}}
+
+/* офлайн-фраза */
+.offline{margin-top:16px;font-size:15px;color:var(--ink-soft);font-style:italic;border-left:2px solid var(--brass);padding:7px 0 7px 14px;line-height:1.6}
+.offline em{font-style:italic;color:var(--ink);font-weight:500}
+
+/* подводка под ×100 — выровнено по левой стене комнаты на иллюстрации чаптера */
+.team-bridge{margin:18px 0 18px 6px;font-size:16px;color:var(--ink-soft);line-height:1.6}
+
+/* переход к чаптерам — между ×100 и ×10000+ */
+.chapters-intro{margin:0 0 18px;display:flex;align-items:center;gap:24px;padding:0}
+.chapters-intro-text p{margin-bottom:12px}
+
+/* подводка перед ×10000+ */
+.global-bridge{margin:0 0 14px 6px;font-size:16px;color:var(--ink-soft);line-height:1.6}
+.global-bridge strong{color:var(--ink);font-weight:600}
+.chapters-intro-illu{width:260px;flex-shrink:0;display:flex;align-items:center;justify-content:center}
+.chapters-intro-illu svg{width:100%;height:auto;display:block;max-height:200px}
+.chapters-intro-text{flex:1;min-width:0}
+.chapters-intro-text p{font-size:16px;color:var(--ink);line-height:1.6;margin-bottom:10px}
+.chapters-intro-text p:last-child{margin-bottom:0}
+.chapters-intro-text p strong{color:var(--ink);font-weight:700}
+@media(max-width:680px){
+  .chapters-intro{flex-direction:column;align-items:stretch;gap:14px}
+  .chapters-intro-illu{width:100%}
+  .chapters-intro-illu svg{max-height:none}
+}
+
+/* "Что ищу" */
+.col{background:var(--card);border:1px solid var(--line);border-left:2px solid var(--brass);border-radius:10px;padding:18px 20px}
+.col h3{font-size:13px;font-weight:700;margin-bottom:8px;text-transform:uppercase;letter-spacing:.05em;color:var(--brass-deep)}
+.col p{font-size:16px;color:var(--ink-soft);line-height:1.6;margin-bottom:0}
+.col strong{color:var(--ink);font-weight:700}
+
+.who{margin-top:14px;padding-top:14px;border-top:1px dashed var(--line)}
+.who p{font-size:14.5px;color:var(--ink-soft);line-height:1.6;margin-bottom:0}
+.who strong{color:var(--ink);font-weight:700}
+
+footer{padding:18px 0 28px;border-top:1px solid var(--line);color:var(--ink-faint);font-size:12.5px;text-align:center}
+footer a{color:var(--brass-deep);text-decoration:none;font-weight:600}
+footer a:hover{text-decoration:underline}
+
+@media(max-width:680px){
+  header{padding:28px 0 18px}
+  h1{font-size:24px}
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap">
+    <h1>Сеть AI-Клубов</h1>
+    <p class="lead">Локальные офлайн-сообщества по всему миру, связанные AI-контуром.</p>
+  </div>
+</header>
+
+<section>
+  <div class="wrap">
+    <h2>Эффективность использования AI растёт на каждом шаге</h2>
+    <div class="mults">
+      <div class="mult">
+        <div class="mult-num">01</div>
+        <div class="mult-illu" id="illuRaw"></div>
+        <div class="mult-body">
+          <div class="mult-head"><span class="mult-x">×1</span><span class="mult-title">Чат с нейросетью</span></div>
+          <p>Используете AI как чат. Внутри одной беседы он помнит, о чём вы говорите. Но за её пределами — нет: вашу историю, проекты и задачи приходится объяснять каждый раз заново. Годится для разовых вопросов; для системной работы — нет.</p>
+        </div>
+      </div>
+      <div class="mult">
+        <div class="mult-num">02</div>
+        <div class="mult-illu" id="illuSolo"></div>
+        <div class="mult-body">
+          <div class="mult-head"><span class="mult-x">×20</span><span class="mult-title">Личный AI-Контур</span></div>
+          <p>Вокруг нейросети — четыре слоя: хранилище данных, постоянный доступ, агенты и нейросеть-дирижёр. Внутри — ваша история, цели и текущие проекты. Нейросеть отвечает с учётом всего этого, а не общими фразами.</p>
+          <div class="mult-example"><strong>пример</strong>Просите разобрать новый материал — получаете разбор под ваши задачи, а не общий пересказ.</div>
+        </div>
+      </div>
+      <div class="mult">
+        <div class="mult-num">03</div>
+        <div class="mult-illu" id="illuTeam"></div>
+        <div class="mult-body">
+          <div class="mult-head"><span class="mult-x">×100</span><span class="mult-title">Групповой контур</span></div>
+          <p>Несколько людей с разными сильными сторонами работают на общем контуре. То, мимо чего пройдёт один, для другого станет находкой. Слабости одного закрываются сильными сторонами других.</p>
+        </div>
+      </div>
+    </div>
+
+    <p class="team-bridge">Когда вы много работаете с AI и обладаете своим контуром, рано или поздно возникает желание поговорить с теми, кто в этой технологии так же глубоко. Таких людей вокруг немного — поэтому объединение в сообщества становится крайне вероятным.</p>
+
+    <div class="chapters-intro">
+      <div class="chapters-intro-illu" id="illuChapter"></div>
+      <div class="chapters-intro-text">
+        <p>Скорее всего это будут небольшие сообщества, которые объединяются ради комфортного и безопасного пространства — где можно говорить про вещи, непонятные большинству вокруг и нередко встречающие у них разные формы агрессии.</p>
+        <p>Это пространство я называю клубом или чаптером.</p>
+      </div>
+    </div>
+
+    <p class="global-bridge">И вот главная идея: чаптеры могут быть очень разными — в разных городах, странах, культурах, со своим фокусом и составом. Но связаны они одним AI-контуром. Именно из этого разнообразия, собранного в общий контур, и рождается основная энергия сети.</p>
+
+    <div class="mults">
+      <div class="mult">
+        <div class="mult-num">04</div>
+        <div class="mult-illu" id="illuNetwork"></div>
+        <div class="mult-body">
+          <div class="mult-head"><span class="mult-x">×10000+</span><span class="mult-title">Глобальный контур</span></div>
+          <p>Множество клубов по всему миру на общем AI-контуре. Возможность, найденная в одной стране, мгновенно доходит до клуба в другой. Открытие одного становится практикой остальных — без посредников и границ.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <h2>Сценарий между чаптерами</h2>
+    <div class="scenario">
+      <div class="step">
+        <h4>Идея родилась</h4>
+        <p>В клубе «AI-инженеры» нашли, как дообучить открытую модель на своих данных — не вынося их в облако.</p>
+      </div>
+      <div class="step">
+        <h4>Брокер увидел</h4>
+        <p>У Анны из клуба «Финтех» висит задача: определять мошенничество в закрытых транзакциях. Суть та же, отрасли разные.</p>
+      </div>
+      <div class="step">
+        <h4>Адресная доставка</h4>
+        <p>Анне приходит не «есть такой человек, поговори», а готовое решение под её задачу: какую модель взять, как готовить данные, что замерять.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <div class="col">
+      <h3>Что ищу</h3>
+      <p>Один-два человека в вашем регионе, которым самим интересно собрать вокруг себя такой чаптер. Дальше работаем через них.</p>
+    </div>
+    <div class="who">
+      <p><strong>Дмитрий Филиппов</strong> — методолог, консультант, автор <a href="https://t.me/historyofresults" target="_blank">TG-канала</a>.</p>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <a href="https://t.me/historyofresults" target="_blank">@historyofresults</a> · канал, в котором живёт методология
+  </div>
+</footer>
+
+<script>
+function renderContourFactorIllu() {
+  const G = '#4a6b3c';
+  const W = 320, H = 160;
+  let s = `<svg viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg">`;
+  const tileW = 132, tileH = 64;
+  const gap = 14;
+  const gridX = (W - tileW * 2 - gap) / 2;
+  const gridY = (H - tileH * 2 - gap) / 2;
+  const cxU = W / 2;
+  const cyU = H / 2;
+  const Ru = 24;
+  const tiles = [
+    { num: '01', name: 'Хранилище' },
+    { num: '02', name: 'Модель' },
+    { num: '03', name: 'Доступ 24/7' },
+    { num: '04', name: 'Агенты' }
+  ];
+  const positions = [
+    { x: gridX,                  y: gridY,                  col: 0, row: 0 },
+    { x: gridX + tileW + gap,    y: gridY,                  col: 1, row: 0 },
+    { x: gridX,                  y: gridY + tileH + gap,    col: 0, row: 1 },
+    { x: gridX + tileW + gap,    y: gridY + tileH + gap,    col: 1, row: 1 }
+  ];
+  tiles.forEach((t, i) => {
+    const p = positions[i];
+    s += `<rect x="${p.x}" y="${p.y}" width="${tileW}" height="${tileH}" rx="3" fill="rgba(74,107,60,0.04)" stroke="${G}" stroke-width="1"/>`;
+    const numX = (p.col === 0) ? p.x + 16 : p.x + tileW - 16;
+    const numY = (p.row === 0) ? p.y + 22 : p.y + tileH - 12;
+    const numAnchor = (p.col === 0) ? 'start' : 'end';
+    s += `<text x="${numX}" y="${numY}" text-anchor="${numAnchor}" style="font-family:monospace;font-size:20px;fill:${G};font-weight:700;letter-spacing:0.01em">${t.num}</text>`;
+    const nameY = (p.row === 0) ? p.y + tileH - 12 : p.y + 22;
+    s += `<text x="${numX}" y="${nameY}" text-anchor="${numAnchor}" style="font-family:monospace;font-size:11px;fill:${G};font-weight:600;letter-spacing:0.14em;text-transform:uppercase">${t.name}</text>`;
+  });
+  s += `<circle cx="${cxU}" cy="${cyU}" r="${Ru + 5}" fill="#fff"/>`;
+  s += `<circle cx="${cxU}" cy="${cyU}" r="${Ru}" fill="#fff" stroke="${G}" stroke-width="1.4"/>`;
+  s += `<circle cx="${cxU}" cy="${cyU - 6}" r="6" fill="${G}"/>`;
+  s += `<path d="M ${cxU - 12} ${cyU + 14} Q ${cxU - 12} ${cyU + 2} ${cxU} ${cyU + 2} Q ${cxU + 12} ${cyU + 2} ${cxU + 12} ${cyU + 14} Z" fill="${G}"/>`;
+  s += `</svg>`;
+  return s;
+}
+
+function renderTeamHubIllu() {
+  const G = '#4a6b3c';
+  const W = 280, H = 220;
+  let s = `<svg viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg">`;
+  const cX = 30, cY = 24, cW = 220, cH = 128;
+  s += `<rect x="${cX}" y="${cY}" width="${cW}" height="${cH}" rx="14" fill="${G}" fill-opacity="0.06" stroke="${G}" stroke-width="1.4" stroke-dasharray="6 3.5" opacity="0.85"/>`;
+  const labelW = 86, labelH = 18;
+  const labelX = (W - labelW) / 2;
+  const labelY = cY - labelH / 2;
+  s += `<rect x="${labelX}" y="${labelY}" width="${labelW}" height="${labelH}" rx="3" fill="#fff" stroke="${G}" stroke-width="1.3"/>`;
+  s += `<text x="${W / 2}" y="${labelY + 12.5}" text-anchor="middle" style="font-family:monospace;font-size:9.5px;letter-spacing:0.18em;text-transform:uppercase;fill:${G};font-weight:700">AI-контур</text>`;
+  const persons = [
+    { x: 80,  y: 70, replaceable: false },
+    { x: 200, y: 70, replaceable: false },
+    { x: 140, y: 122, replaceable: true  }
+  ];
+  for (let i = 0; i < persons.length; i++) {
+    for (let j = i + 1; j < persons.length; j++) {
+      s += `<line x1="${persons[i].x}" y1="${persons[i].y}" x2="${persons[j].x}" y2="${persons[j].y}" stroke="${G}" stroke-width="0.8" opacity="0.25"/>`;
+    }
+  }
+  function person(x, y) {
+    let p = '';
+    p += `<circle cx="${x}" cy="${y}" r="13" fill="#fff" stroke="${G}" stroke-width="1.4"/>`;
+    p += `<circle cx="${x}" cy="${y - 3}" r="3.8" fill="${G}"/>`;
+    p += `<path d="M ${x - 7} ${y + 8} Q ${x - 7} ${y + 1} ${x} ${y + 1} Q ${x + 7} ${y + 1} ${x + 7} ${y + 8} Z" fill="${G}"/>`;
+    return p;
+  }
+  persons.forEach(p => {
+    s += person(p.x, p.y);
+    if (p.replaceable) {
+      const ay = p.y;
+      s += `<line x1="${p.x - 28}" y1="${ay}" x2="${p.x - 18}" y2="${ay}" stroke="${G}" stroke-width="1.4" stroke-linecap="round"/>`;
+      s += `<path d="M ${p.x - 28} ${ay} l 3.5 -3 M ${p.x - 28} ${ay} l 3.5 3" stroke="${G}" stroke-width="1.4" fill="none" stroke-linecap="round"/>`;
+      s += `<line x1="${p.x + 18}" y1="${ay}" x2="${p.x + 28}" y2="${ay}" stroke="${G}" stroke-width="1.4" stroke-linecap="round"/>`;
+      s += `<path d="M ${p.x + 28} ${ay} l -3.5 -3 M ${p.x + 28} ${ay} l -3.5 3" stroke="${G}" stroke-width="1.4" fill="none" stroke-linecap="round"/>`;
+    }
+  });
+  const queueY = 188;
+  const queueGap = 26;
+  const queueCount = 6;
+  const queueStartX = 60;
+  for (let i = 0; i < queueCount; i++) {
+    const x = queueStartX + i * queueGap;
+    const op = Math.max(0.25, 1 - i * 0.14);
+    s += `<circle cx="${x}" cy="${queueY}" r="7.5" fill="#fff" stroke="${G}" stroke-width="1.1" opacity="${op}"/>`;
+    s += `<circle cx="${x}" cy="${queueY - 1.8}" r="2.3" fill="${G}" opacity="${op}"/>`;
+    s += `<path d="M ${x - 4.2} ${queueY + 4.5} Q ${x - 4.2} ${queueY + 0.5} ${x} ${queueY + 0.5} Q ${x + 4.2} ${queueY + 0.5} ${x + 4.2} ${queueY + 4.5} Z" fill="${G}" opacity="${op}"/>`;
+  }
+  const firstX = queueStartX;
+  const arrowTop = cY + cH + 6;
+  const arrowBottom = queueY - 10;
+  s += `<line x1="${firstX}" y1="${arrowBottom}" x2="${firstX}" y2="${arrowTop}" stroke="${G}" stroke-width="1.3" stroke-linecap="round" opacity="0.75"/>`;
+  s += `<path d="M ${firstX} ${arrowTop} l -3.5 4 M ${firstX} ${arrowTop} l 3.5 4" stroke="${G}" stroke-width="1.3" fill="none" stroke-linecap="round" opacity="0.75"/>`;
+  s += `</svg>`;
+  return s;
+}
+
+function renderClubSynergyIllu() {
+  const G = '#4a6b3c';
+  const D = '#1a1a1a';
+  const W = 280, H = 220;
+  let s = `<svg viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg">`;
+  function island(cx, cy, rx, ry) {
+    return `<ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}" fill="${G}" fill-opacity="0.07" stroke="${G}" stroke-width="1.2" stroke-dasharray="4 3" opacity="0.7"/>`;
+  }
+  function person(x, y) {
+    let p = '';
+    p += `<circle cx="${x}" cy="${y - 9}" r="6" fill="#fff" stroke="${G}" stroke-width="1.5"/>`;
+    p += `<path d="M ${x - 10} ${y + 12} Q ${x - 10} ${y - 1} ${x} ${y - 1} Q ${x + 10} ${y - 1} ${x + 10} ${y + 12} Z" fill="${G}"/>`;
+    return p;
+  }
+  s += island(140, 60, 34, 22);
+  s += person(129, 60);
+  const dr = { x: 151, y: 60 };
+  s += `<rect x="${dr.x - 8}" y="${dr.y - 14}" width="16" height="28" rx="1" fill="#fff" stroke="${G}" stroke-width="1.6"/>`;
+  s += `<rect x="${dr.x - 5}" y="${dr.y - 11}" width="10" height="9" rx="0.5" fill="none" stroke="${G}" stroke-width="0.9" opacity="0.6"/>`;
+  s += `<rect x="${dr.x - 5}" y="${dr.y + 2}" width="10" height="9" rx="0.5" fill="none" stroke="${G}" stroke-width="0.9" opacity="0.6"/>`;
+  s += `<circle cx="${dr.x + 4}" cy="${dr.y}" r="1.7" fill="${G}"/>`;
+  s += island(60, 165, 32, 22);
+  s += person(49, 165);
+  const lb = { x: 71, y: 165 };
+  s += `<circle cx="${lb.x}" cy="${lb.y - 4}" r="9" fill="#fff" stroke="${G}" stroke-width="1.6"/>`;
+  s += `<path d="M ${lb.x - 3.5} ${lb.y - 1} Q ${lb.x} ${lb.y - 8} ${lb.x + 3.5} ${lb.y - 1}" fill="none" stroke="${G}" stroke-width="1.2"/>`;
+  s += `<line x1="${lb.x - 3.5}" y1="${lb.y - 1}" x2="${lb.x - 2}" y2="${lb.y + 3}" stroke="${G}" stroke-width="1.2" stroke-linecap="round"/>`;
+  s += `<line x1="${lb.x + 3.5}" y1="${lb.y - 1}" x2="${lb.x + 2}" y2="${lb.y + 3}" stroke="${G}" stroke-width="1.2" stroke-linecap="round"/>`;
+  s += `<rect x="${lb.x - 5}" y="${lb.y + 5}" width="10" height="6" rx="0.6" fill="#fff" stroke="${G}" stroke-width="1.4"/>`;
+  s += `<line x1="${lb.x - 4.5}" y1="${lb.y + 7}" x2="${lb.x + 4.5}" y2="${lb.y + 7}" stroke="${G}" stroke-width="0.8" opacity="0.65"/>`;
+  s += `<line x1="${lb.x - 4.5}" y1="${lb.y + 9}" x2="${lb.x + 4.5}" y2="${lb.y + 9}" stroke="${G}" stroke-width="0.8" opacity="0.65"/>`;
+  s += `<line x1="${lb.x}" y1="${lb.y + 11}" x2="${lb.x}" y2="${lb.y + 14}" stroke="${G}" stroke-width="1.4" stroke-linecap="round"/>`;
+  const rays = [[lb.x, lb.y - 18, lb.x, lb.y - 15],[lb.x - 8, lb.y - 15, lb.x - 6, lb.y - 13],[lb.x + 8, lb.y - 15, lb.x + 6, lb.y - 13]];
+  rays.forEach(r => { s += `<line x1="${r[0]}" y1="${r[1]}" x2="${r[2]}" y2="${r[3]}" stroke="${G}" stroke-width="1.4" stroke-linecap="round"/>`; });
+  s += island(220, 165, 32, 22);
+  s += person(209, 165);
+  const k = { x: 231, y: 165 };
+  s += `<circle cx="${k.x}" cy="${k.y - 9}" r="7" fill="#fff" stroke="${G}" stroke-width="1.7"/>`;
+  s += `<circle cx="${k.x}" cy="${k.y - 9}" r="2.5" fill="${G}"/>`;
+  s += `<line x1="${k.x}" y1="${k.y - 2}" x2="${k.x}" y2="${k.y + 14}" stroke="${G}" stroke-width="2.2" stroke-linecap="round"/>`;
+  s += `<line x1="${k.x}" y1="${k.y + 7}" x2="${k.x + 6}" y2="${k.y + 7}" stroke="${G}" stroke-width="2" stroke-linecap="round"/>`;
+  s += `<line x1="${k.x}" y1="${k.y + 12}" x2="${k.x + 5}" y2="${k.y + 12}" stroke="${G}" stroke-width="2" stroke-linecap="round"/>`;
+  const sg = { x: 140, y: 120 };
+  function spiralPath(ax, ay, cx, cy, sgR, twist) {
+    const dx = ax - cx, dy = ay - cy;
+    const sd = Math.hypot(dx, dy);
+    const ux = dx / sd, uy = dy / sd;
+    const cT = Math.cos(twist), sT = Math.sin(twist);
+    const tipUx = ux * cT - uy * sT;
+    const tipUy = ux * sT + uy * cT;
+    const tipX = cx + tipUx * sgR;
+    const tipY = cy + tipUy * sgR;
+    const inTwist = twist * 0.95;
+    const cI = Math.cos(inTwist), sI = Math.sin(inTwist);
+    const toCx = -ux, toCy = -uy;
+    const cp1dx = toCx * cI - toCy * sI;
+    const cp1dy = toCx * sI + toCy * cI;
+    const cp1X = ax + cp1dx * sd * 0.7;
+    const cp1Y = ay + cp1dy * sd * 0.7;
+    const tanX = -tipUy, tanY = tipUx;
+    const cp2X = tipX + tanX * sd * 0.6;
+    const cp2Y = tipY + tanY * sd * 0.6;
+    return `M ${ax.toFixed(2)} ${ay.toFixed(2)} C ${cp1X.toFixed(2)} ${cp1Y.toFixed(2)}, ${cp2X.toFixed(2)} ${cp2Y.toFixed(2)}, ${tipX.toFixed(2)} ${tipY.toFixed(2)}`;
+  }
+  const spiralStyle = `fill="none" stroke="${G}" stroke-width="1" stroke-dasharray="3 2.5" stroke-linecap="round" opacity="0.65"`;
+  s += `<path d="${spiralPath(140, 82, sg.x, sg.y, 24, 1.45)}" ${spiralStyle}/>`;
+  s += `<path d="${spiralPath(83, 149, sg.x, sg.y, 24, 1.45)}" ${spiralStyle}/>`;
+  s += `<path d="${spiralPath(197, 149, sg.x, sg.y, 24, 1.45)}" ${spiralStyle}/>`;
+  s += `<ellipse cx="${sg.x}" cy="${sg.y}" rx="38" ry="9" fill="none" stroke="${G}" stroke-width="1.1" opacity="0.5"/>`;
+  s += `<ellipse cx="${sg.x}" cy="${sg.y}" rx="30" ry="7" fill="none" stroke="${G}" stroke-width="0.9" opacity="0.32"/>`;
+  const ringLevels = [{ r: 60, op: 0.05, sw: 0.7 },{ r: 48, op: 0.10, sw: 0.75 },{ r: 38, op: 0.18, sw: 0.85 },{ r: 30, op: 0.32, sw: 0.95 },{ r: 24, op: 0.5,  sw: 1.05 },{ r: 18, op: 0.75, sw: 1.2 }];
+  ringLevels.forEach(rl => { s += `<circle cx="${sg.x}" cy="${sg.y}" r="${rl.r}" fill="none" stroke="${G}" stroke-width="${rl.sw}" opacity="${rl.op}"/>`; });
+  s += `<circle cx="${sg.x}" cy="${sg.y}" r="13" fill="${D}"/>`;
+  s += `<circle cx="${sg.x}" cy="${sg.y}" r="2.8" fill="#fff" opacity="0.9"/>`;
+  s += `</svg>`;
+  return s;
+}
+
+function renderRawAiIllu() {
+  const G = '#4a6b3c';
+  let svg = `<svg viewBox="0 0 280 140" xmlns="http://www.w3.org/2000/svg">`;
+  svg += `<circle cx="70" cy="70" r="32" fill="none" stroke="${G}" stroke-width="1.8"/>`;
+  svg += `<text x="70" y="76" text-anchor="middle" style="font-family:monospace;font-size:15px;letter-spacing:0.12em;fill:${G};font-weight:700">ВЫ</text>`;
+  svg += `<circle cx="210" cy="70" r="32" fill="${G}"/>`;
+  svg += `<text x="210" y="76" text-anchor="middle" style="font-family:monospace;font-size:15px;letter-spacing:0.12em;fill:#fff;font-weight:700">AI</text>`;
+  svg += `<line x1="108" y1="62" x2="172" y2="62" stroke="${G}" stroke-width="1.4" opacity="0.65"/>`;
+  svg += `<polygon points="172,62 166,58 166,66" fill="${G}" opacity="0.9"/>`;
+  svg += `<line x1="108" y1="78" x2="172" y2="78" stroke="${G}" stroke-width="1.4" opacity="0.65"/>`;
+  svg += `<polygon points="108,78 114,74 114,82" fill="${G}" opacity="0.9"/>`;
+  svg += `</svg>`;
+  return svg;
+}
+
+function renderClubChapterIllu() {
+  const G = '#4a6b3c';
+  const W = 280, H = 220;
+  let s = `<svg viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg">`;
+  // Расширенная комната — от кончика меча (x=6) до кончика копья (x=252)
+  const rx = 6, ry = 20, rw = 246, rh = 144;
+  s += `<rect x="${rx}" y="${ry}" width="${rw}" height="${rh}" fill="${G}" fill-opacity="0.04"/>`;
+  const doorStart = 110, doorEnd = 148;
+  const wallStyle = `stroke="${G}" stroke-width="1.3" stroke-dasharray="5 3" opacity="0.7"`;
+  s += `<line x1="${rx}" y1="${ry + rh}" x2="${doorStart}" y2="${ry + rh}" ${wallStyle}/>`;
+  s += `<line x1="${doorEnd}" y1="${ry + rh}" x2="${rx + rw}" y2="${ry + rh}" ${wallStyle}/>`;
+  s += `<line x1="${rx}" y1="${ry}" x2="${rx}" y2="${ry + rh}" ${wallStyle}/>`;
+  s += `<line x1="${rx + rw}" y1="${ry}" x2="${rx + rw}" y2="${ry + rh}" ${wallStyle}/>`;
+  s += `<line x1="${rx}" y1="${ry}" x2="${rx + rw}" y2="${ry}" ${wallStyle}/>`;
+  s += `<line x1="${doorStart}" y1="${ry + rh}" x2="${doorStart}" y2="${ry + rh - 6}" stroke="${G}" stroke-width="1.3" opacity="0.8"/>`;
+  s += `<line x1="${doorEnd}" y1="${ry + rh}" x2="${doorEnd}" y2="${ry + rh - 6}" stroke="${G}" stroke-width="1.3" opacity="0.8"/>`;
+  // Стол по центру комнаты — увеличен
+  const tcx = 129, tcy = 92;
+  s += `<ellipse cx="${tcx}" cy="${tcy}" rx="50" ry="18" fill="#fff" stroke="${G}" stroke-width="1.4"/>`;
+  s += `<circle cx="${tcx}" cy="${tcy}" r="3.5" fill="${G}" opacity="0.7"/>`;
+  const people = [];
+  const N = 7;
+  const orbRx = 80, orbRy = 48;
+  for (let i = 0; i < N; i++) {
+    const a = -Math.PI / 2 + (i / N) * Math.PI * 2;
+    people.push({ x: tcx + Math.cos(a) * orbRx, y: tcy + Math.sin(a) * orbRy });
+  }
+  people.forEach(p => {
+    s += `<circle cx="${p.x.toFixed(2)}" cy="${p.y.toFixed(2)}" r="11" fill="#fff" stroke="${G}" stroke-width="1.4"/>`;
+    s += `<circle cx="${p.x.toFixed(2)}" cy="${(p.y - 2.8).toFixed(2)}" r="3.3" fill="${G}"/>`;
+    s += `<path d="M ${(p.x - 6).toFixed(2)} ${(p.y + 6).toFixed(2)} Q ${(p.x - 6).toFixed(2)} ${(p.y + 1).toFixed(2)} ${p.x.toFixed(2)} ${(p.y + 1).toFixed(2)} Q ${(p.x + 6).toFixed(2)} ${(p.y + 1).toFixed(2)} ${(p.x + 6).toFixed(2)} ${(p.y + 6).toFixed(2)} Z" fill="${G}"/>`;
+  });
+  const ay = 196;
+  s += `<polygon points="6,${ay} 32,${ay - 4} 32,${ay + 4}" fill="${G}" fill-opacity="0.18" stroke="${G}" stroke-width="1.4" stroke-linejoin="round"/>`;
+  s += `<line x1="32" y1="${ay - 9}" x2="32" y2="${ay + 9}" stroke="${G}" stroke-width="1.8" stroke-linecap="round"/>`;
+  s += `<rect x="32" y="${ay - 2.5}" width="11" height="5" rx="1.5" fill="${G}"/>`;
+  s += `<circle cx="46" cy="${ay}" r="2.8" fill="${G}"/>`;
+  const shCx = 66, shCy = ay - 1;
+  s += `<path d="M ${shCx - 11} ${shCy - 12} L ${shCx + 11} ${shCy - 12} L ${shCx + 11} ${shCy + 2} Q ${shCx + 11} ${shCy + 12} ${shCx} ${shCy + 16} Q ${shCx - 11} ${shCy + 12} ${shCx - 11} ${shCy + 2} Z" fill="${G}" fill-opacity="0.14" stroke="${G}" stroke-width="1.5" stroke-linejoin="round"/>`;
+  s += `<line x1="${shCx}" y1="${shCy - 9}" x2="${shCx}" y2="${shCy + 10}" stroke="${G}" stroke-width="1.4"/>`;
+  s += `<line x1="${shCx - 7}" y1="${shCy - 2}" x2="${shCx + 7}" y2="${shCy - 2}" stroke="${G}" stroke-width="1.4"/>`;
+  const hmCx = 96, hmCy = ay;
+  s += `<path d="M ${hmCx - 10} ${hmCy + 7} Q ${hmCx - 10} ${hmCy - 10} ${hmCx} ${hmCy - 10} Q ${hmCx + 10} ${hmCy - 10} ${hmCx + 10} ${hmCy + 7} Z" fill="${G}" fill-opacity="0.14" stroke="${G}" stroke-width="1.5" stroke-linejoin="round"/>`;
+  s += `<line x1="${hmCx - 6.5}" y1="${hmCy - 2}" x2="${hmCx + 6.5}" y2="${hmCy - 2}" stroke="${G}" stroke-width="1.5" stroke-linecap="round"/>`;
+  s += `<path d="M ${hmCx - 4} ${hmCy - 10} Q ${hmCx} ${hmCy - 15} ${hmCx + 4} ${hmCy - 10}" fill="none" stroke="${G}" stroke-width="1.4" stroke-linecap="round"/>`;
+  const axCx = 134, axCy = ay;
+  s += `<rect x="${axCx - 14}" y="${axCy - 1.4}" width="22" height="2.8" rx="1" fill="${G}"/>`;
+  s += `<path d="M ${axCx + 4} ${axCy - 2} Q ${axCx + 2} ${axCy - 10} ${axCx + 11} ${axCy - 9} Q ${axCx + 16} ${axCy - 5} ${axCx + 14} ${axCy - 1.4} Z" fill="${G}" fill-opacity="0.18" stroke="${G}" stroke-width="1.4" stroke-linejoin="round"/>`;
+  s += `<path d="M ${axCx + 4} ${axCy + 2} Q ${axCx + 2} ${axCy + 10} ${axCx + 11} ${axCy + 9} Q ${axCx + 16} ${axCy + 5} ${axCx + 14} ${axCy + 1.4} Z" fill="${G}" fill-opacity="0.18" stroke="${G}" stroke-width="1.4" stroke-linejoin="round"/>`;
+  s += `<circle cx="${axCx - 14}" cy="${axCy}" r="2.2" fill="${G}"/>`;
+  const spY = ay;
+  s += `<rect x="170" y="${spY - 1.3}" width="64" height="2.6" rx="1.2" fill="${G}"/>`;
+  s += `<polygon points="234,${spY - 5} 252,${spY} 234,${spY + 5}" fill="${G}" fill-opacity="0.18" stroke="${G}" stroke-width="1.4" stroke-linejoin="round"/>`;
+  s += `<line x1="230" y1="${spY - 4}" x2="230" y2="${spY + 4}" stroke="${G}" stroke-width="1.4" stroke-linecap="round"/>`;
+  s += `<circle cx="170" cy="${spY}" r="2" fill="${G}"/>`;
+  s += `</svg>`;
+  return s;
+}
+
+document.getElementById('illuRaw').innerHTML = renderRawAiIllu();
+document.getElementById('illuSolo').innerHTML = renderContourFactorIllu();
+document.getElementById('illuTeam').innerHTML = renderTeamHubIllu();
+document.getElementById('illuChapter').innerHTML = renderClubChapterIllu();
+document.getElementById('illuNetwork').innerHTML = renderClubSynergyIllu();
+</script>
+
+</body>
+</html>
